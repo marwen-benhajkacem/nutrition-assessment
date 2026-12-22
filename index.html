@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutrition visit | Zero Family Clinic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#193a37;font:18px/1.5 system-ui,sans-serif}
+main,header{max-width:960px;margin:auto;padding:20px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cad7d1}small,.muted{color:#49625f;font-size:16px}
+h1,h2,p{margin:0 0 12px}h1{font: bold 36px Georgia,serif}h2{font-size:21px}
+article,details{background:white;padding:22px;margin:16px 0;border-radius:14px;border:1px solid #d7e1dc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px}
+label,summary{font-weight:600}input,textarea,select,button{display:block;border:1px solid #829b94;border-radius:8px;font:inherit;font-weight:400;background:white;color:inherit;padding:10px;width:100%;margin-top:6px}
+button,summary{cursor:pointer}button{width:auto;font-weight:600;padding:10px 16px;margin:0}
+button:hover{background:#dcefe8}.primary{background:#006859;color:white;border-color:#006859}.primary:hover{background:#004a42}
+:focus-visible{outline:3px solid #ca781d;outline-offset:2px}
+.flag{margin:12px 0;padding:12px 16px;background:#fff5df;border-left:4px solid #bf7727}
+.metric{font-size:26px;display:block}.bar{background:#168474;height:12px;border-radius:6px;margin:8px 0 16px}
+[hidden]{display:none!important}table{width:100%;font-size:16px;text-align:left}td,th{padding:5px;border-bottom:1px solid #ddd}#error{color:#973e22}
+@media print{button,nav,details{display:none}article{break-inside:avoid}}
+</style>
+<header><b>Zero Family Clinic &nbsp; / &nbsp; Nutrition</b><small>Fictional case · Edits stay in this tab</small></header>
+<main>
+<section id="entry">
+<nav><h1>Nutrition visit</h1><button id="toggle">Start a blank form</button></nav>
+<p class="muted" id="mode"></p>
+<form id="intake" autocomplete="off">
+<div id="fields"></div>
+<p id="error" role="alert"></p>
+<button class="primary">Review with the dietitian →</button>
+</form></section>
+<section id="review" hidden>
+<nav><h1 tabindex="-1" id="heading">Clinician review</h1><button id="back">Edit form</button></nav>
+<div id="results"></div>
+<article><h2>Consumer DNA report</h2>
+No genetic results are collected. A wellness report alone cannot justify a protein target, a supplement or a lab order. If the patient asks, discuss the report separately with a qualified clinician.</article>
+<article><h2>Dietitian’s decision</h2>
+<label>Notes and next steps<textarea id="notes" rows="3"></textarea></label>
+<div class="grid"><label>Dietitian name<input id="dietitian"></label><label>Signature (typed for demo)<input id="signature"></label></div>
+</article>
+<nav><button onclick="window.print()" class="primary">Print review / Save PDF</button><small>Changes are lost when you reload.</small></nav>
+</section>
+</main>
+<script>
+const daily = [["2026-09-01", 11.3, 5477], ["2026-09-02", 11.8, 3797], ["2026-09-03", 13.0, 5200], ["2026-09-04", 10.8, 4153], ["2026-09-05", 13.6, 4707], ["2026-09-06", 12.5, 4216], ["2026-09-07", 12.4, 5328], ["2026-09-08", 12.8, 4976], ["2026-09-09", 11.1, 4493], ["2026-09-10", 12.4, 4098], ["2026-09-11", 11.5, 4784], ["2026-09-12", 12.9, 5433], ["2026-09-13", 0.0, null], ["2026-09-14", 12.0, 5296], ["2026-09-15", 13.3, 5289], ["2026-09-16", 13.9, 3606], ["2026-09-17", 11.4, 4503], ["2026-09-18", 10.4, 4876], ["2026-09-19", 14.4, 4516], ["2026-09-20", 11.6, 4316], ["2026-09-21", 13.5, 4445], ["2026-09-22", 13.9, 4773], ["2026-09-23", 12.8, 3942], ["2026-09-24", 13.4, 4212], ["2026-09-25", 12.3, 4920], ["2026-09-26", 10.7, 4630], ["2026-09-27", 13.2, 5547], ["2026-09-28", 0.0, null], ["2026-09-29", 12.7, 4260], ["2026-09-30", 13.9, 4599], ["2026-10-01", 12.6, 1100], ["2026-10-02", 14.5, 1146], ["2026-10-03", 12.6, 1690], ["2026-10-04", 12.7, 1164], ["2026-10-05", 11.4, 863], ["2026-10-06", 12.8, 1648], ["2026-10-07", 3.0, 321], ["2026-10-08", 11.8, 1119], ["2026-10-09", 13.8, 1369], ["2026-10-10", 9.4, 1033], ["2026-10-11", 13.0, 1270], ["2026-10-12", 12.1, 1471], ["2026-10-13", 10.8, 1445], ["2026-10-14", 11.6, 1535], ["2026-10-15", 0.0, null], ["2026-10-16", 12.8, 2049], ["2026-10-17", 13.7, 1374], ["2026-10-18", 12.1, 1693], ["2026-10-19", 11.5, 1634], ["2026-10-20", 13.2, 2424], ["2026-10-21", 11.4, 1881], ["2026-10-22", 14.6, 1535], ["2026-10-23", 11.3, 2360], ["2026-10-24", 13.3, 2068], ["2026-10-25", 13.2, 2109], ["2026-10-26", 11.6, 2012], ["2026-10-27", 14.1, 2168], ["2026-10-28", 14.5, 2909], ["2026-10-29", 0.0, null], ["2026-10-30", 13.6, 2852], ["2026-10-31", 12.3, 2221], ["2026-11-01", 12.6, 2500], ["2026-11-02", 13.7, 2322], ["2026-11-03", 14.3, 2928], ["2026-11-04", 3.0, 525], ["2026-11-05", 11.0, 2378], ["2026-11-06", 11.6, 2615], ["2026-11-07", 11.9, 2099], ["2026-11-08", 10.9, 2968], ["2026-11-09", 12.3, 2445], ["2026-11-10", 12.7, 2762], ["2026-11-11", 0.0, null], ["2026-11-12", 13.9, 2349], ["2026-11-13", 14.9, 3054], ["2026-11-14", 12.5, 2512], ["2026-11-15", 12.1, 2682], ["2026-11-16", 10.6, 2704], ["2026-11-17", 11.1, 2898], ["2026-11-18", 12.1, 3261], ["2026-11-19", 11.5, 2558], ["2026-11-20", 12.8, 2320], ["2026-11-21", 12.0, 3669], ["2026-11-22", 12.2, 3546], ["2026-11-23", 0.0, null], ["2026-11-24", 11.9, 2411], ["2026-11-25", 13.6, 3604], ["2026-11-26", 14.0, 2400], ["2026-11-27", 12.1, 3202], ["2026-11-28", 11.9, 3586], ["2026-11-29", 12.5, 3386]];
+const byId = id => document.getElementById(id);
+const yesNo = ['Unknown','Yes','No'];
+const sections = [
+ ['About you',[
+ ['name','Full name','text','Hedi Mansour'],
+ ['file','Clinic file number','text','ZFC-0417'],
+ ['birth','Date of birth','date','1955-03-14'],
+ ['visit','Visit date','date','2026-11-25'],
+ ['home','Who lives with you?','text','my daughter']]],
+ ['Weight and height',[
+ ['cm','Height (cm)','measure',172],
+ ['kg','Weight today (kg)','measure',68],
+ ['past','Weight six months ago (kg)','measure',74],
+ ['loss','Did you lose weight without trying?',yesNo,'Yes']]],
+ ['Eating and drinking',[
+ ['meals','Meals per day','count',2],
+ ['appetite','Appetite',['Unknown','Normal','Less than before'],'Less than before'],
+ ['dairy','Dairy per day (e.g. 1 yogurt)','text','1 yogurt'],
+ ['water','Glasses of water per day','count',3],
+ ['chew','Trouble chewing?',yesNo,'Yes'],
+ ['reason','What happens when you chew?','text','dentures hurt'],
+ ['supp','Supplements','text','none']]],
+ ['How often do you eat these in a usual week?',[
+ ['eggs','Eggs (times/week)','count',2],['meat','Meat (times/week)','count',1],
+ ['fish','Fish (times/week)','count',0],['beans','Lentils or beans (times/week)','count',3]]],
+ ['Walking and health',[
+ ['walk','Any change in walking?','text','walks less since the fall in October'],
+ ['fall','Any falls in six months?',yesNo,'Yes'],
+ ['times','Number of falls','count',1],
+ ['insole','Wear a smart insole?',yesNo,'Yes'],
+ ['meds','Medicines','text','for blood pressure'],
+ ['light','Time outside in daylight','text','rarely goes out']]]
+];
+let demo=true;
+const required=['name','file','birth','visit'];
+function loadForm(){
+ byId('fields').replaceChildren();
+ byId('mode').textContent=(demo?'Hedi’s paper form · ':'New fictional visit · ')+
+ 'Required fields have a *. Leave unknown amounts blank. Use 0 for none.';
+ byId('toggle').textContent=demo?'Start a blank form':'Load Hedi’s example';
+ for(const [title,fields] of sections){
+  const card=document.createElement('article');
+  card.innerHTML='<h2>'+title+'</h2><div class="grid"></div>';
+  for(const [key,label,type,value] of fields){
+   const wrap=document.createElement('label');
+   const select=Array.isArray(type);
+   const el=document.createElement(select?'select':'input');
+   el.name=key;
+   el.required=required.includes(key);
+   wrap.textContent=label+(el.required?' *':'');
+   if(select) type.forEach(item=>el.add(new Option(item,item)));
+   else if(type==='measure'||type==='count'){
+    el.type='number';
+    el.min=type==='measure'?'0.1':'0';
+    el.step=type==='measure'?'0.1':'1';
+   }else el.type=type;
+   if(demo) el.value=value;
+   wrap.append(el);
+   const hints = {
+    past: 'Leave blank if you do not remember.',
+    eggs: 'Two eggs at one breakfast count as one time.',
+    reason: 'For example, “My dentures hurt.”'
+   };
+   if(type==='date' || hints[key]){
+    const hint=document.createElement('small');
+    hint.style.display='block';
+    hint.style.fontWeight='400';
+    if(type==='date'){
+     el.oninput=()=>{
+      hint.textContent=el.valueAsDate
+       ? el.valueAsDate.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+       : '';
+     };
+     el.oninput();
+    }else hint.textContent=hints[key];
+    wrap.append(hint);
+   }
+   card.lastChild.append(wrap);
+  }
+  byId('fields').append(card);
+ }
+ for(const id of ['notes','dietitian','signature']) byId(id).value='';
+ byId('error').textContent='';
+}
+byId('toggle').onclick=()=>{if(confirm('Replace this form and clear any notes?')){demo=!demo;loadForm()}};
+loadForm();
+function flags(p,loss){
+ const list=[];
+ if(p.loss==='Yes' && (loss===null || loss>=5))
+  list.push(['Unplanned weight loss',loss===null?'Confirm the missing weight history.':loss.toFixed(1)+'% in six months. Verify both weights and ask when the loss began.']);
+ if(p.appetite==='Less than before'||p.chew==='Yes'){
+  const reasons=[];
+  if(p.appetite==='Less than before') reasons.push('reduced appetite');
+  if(p.chew==='Yes') reasons.push('chewing difficulty');
+  list.push(['Eating difficulties','Reported '+reasons.join(' and ')+'. Ask which foods or meals have become difficult.']);
+ }
+ if(p.fall==='Yes') list.push(['Recent fall','Ask whether shopping, cooking or getting to meals has changed since the fall.']);
+ return list;
+}
+function showSteps(){
+ const rows=daily.filter(r=>r[0]<='2026-11-25');
+ const usable=rows.filter(r=>r[1]>=8 && r[2]!==null);
+ const months=['September','October','1–25 November'];
+ const means=[];
+ let html='<article><h2>Walking · average steps per included day</h2>';
+ months.forEach((month,i)=>{
+  const group=usable.filter(r=>Number(r[0].slice(5,7))===i+9);
+  const avg=group.reduce((sum,r)=>sum+r[2],0)/group.length;
+  means.push(avg);
+  html+='<b>'+month+' · '+Math.round(avg).toLocaleString('en-US')+'</b> &nbsp; '+group.length+' days<div class="bar" style="width:'+avg/55+'%"></div>';
+ });
+ html+='<p>Fall recorded on 1 October. Walking picked up in November but remained '+((1-means[2]/means[0])*100).toFixed(1)+'% below September. The timing alone cannot establish why.</p>';
+ html+='<small>'+usable.length+' of '+daily.length+' days included. Six days without wear, two with only 3 hours and four after the visit were left out. The 8-hour cutoff is a demo assumption. Missing is never counted as zero.</small></article>';
+ html+='<details><summary>Check daily readings</summary><table><tr><th>Date</th><th>Hours</th><th>Steps</th><th>Use</th></tr>';
+ for(const [day,h,s] of daily){
+  const status=day>'2026-11-25'?'Later':!h?'No wear':h<8?'Short':'Included';
+  html+='<tr><td>'+day+'</td><td>'+h+'</td><td>'+(s??'—')+'</td><td>'+status+'</td></tr>';
+ }
+ return html+'</table></details>';
+}
+byId('intake').onsubmit=e=>{
+ e.preventDefault();
+ const p=Object.fromEntries(new FormData(e.target));
+ const error=byId('error');
+ if(!p.name.trim()||!p.file.trim()){error.textContent='Enter a name and file number.';return}
+ if(p.birth>=p.visit){error.textContent='Birth must be before the visit.';return}
+ if((p.fall==='No'&&+p.times>0)||(p.fall==='Yes'&&p.times==='0')){
+  error.textContent='Check the fall count against your answer.';return
+ }
+ if(p.loss==='Yes'&&p.kg&&p.past&&+p.kg>=+p.past){
+  error.textContent='Check the six-month weights or mark the loss as unknown if the timing differs.';return
+ }
+ error.textContent='';
+ const age=+p.visit.slice(0,4)-p.birth.slice(0,4)-Number(p.visit.slice(5)<p.birth.slice(5));
+ const loss=p.past&&p.kg?100*(Math.round(p.past*10)-Math.round(p.kg*10))/Math.round(p.past*10):null;
+ const bmi=p.cm&&p.kg?(p.kg/(p.cm/100)**2).toFixed(1):'—';
+ const items=flags(p,loss);
+ const match=demo&&p.file==='ZFC-0417'&&p.birth==='1955-03-14'&&p.name==='Hedi Mansour'&&p.visit==='2026-11-25'&&p.insole==='Yes';
+ const box=byId('results');
+ box.innerHTML='<article><h2 id="identity"></h2><div class="grid"><div>Weight (kg)<b class="metric">'+(p.past||'—')+' → '+(p.kg||'—')+'</b></div><div>Six-month change<b class="metric">'+(loss===null?'—':(-loss).toFixed(1)+'%')+'</b></div><div>BMI (kg/m²)<b class="metric">'+bmi+'</b></div></div></article>'+
+ '<article><h2>Dietitian review · '+items.length+' prompts</h2>'+
+ (items.map(([title,text])=>'<div class="flag"><b>'+title+'</b><br>'+text+'</div>').join('')||'<p>No rules triggered. Check incomplete answers before deciding.</p>')+
+ '<p id="gaps" class="muted"></p><small>Discussion prompts only. The dietitian decides what to do.</small></article>'+
+ (match?showSteps():'<article>No matching insole data for this visit.</article>');
+ byId('identity').textContent=p.name+' · '+age+' years · '+p.file+' · '+p.visit;
+ const gaps=sections.flatMap(s=>s[1]).filter(([k])=>['kg','past','loss','appetite','chew','fall'].includes(k)&&(!p[k]||p[k]==='Unknown'));
+ byId('gaps').textContent=gaps.length?'Check missing answers: '+gaps.map(f=>f[1]).join(' / '):'';
+ for(const [title,fields] of sections){
+  const card=document.createElement('article');
+  card.innerHTML='<h2>'+title+'</h2>';
+  for(const [k,label] of fields){
+   const row=document.createElement('div');
+   row.textContent=label+' — '+(p[k]||'Not recorded');
+   card.append(row);
+  }
+  box.append(card);
+ }
+ byId('entry').hidden=true;byId('review').hidden=false;
+ byId('heading').focus();window.scrollTo(0,0);
+};
+byId('back').onclick=()=>{byId('review').hidden=true;byId('entry').hidden=false;window.scrollTo(0,0)};
+</script></html>
